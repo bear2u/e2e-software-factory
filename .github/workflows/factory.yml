@@ -1,0 +1,58 @@
+name: Factory
+
+# Label an issue "factory" and the factory plans, builds, reviews, and merges it.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number
+        required: true
+
+concurrency:
+  group: factory-issue-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+jobs:
+  factory:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'factory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Run the factory
+        run: pnpm factory run ${{ github.event.issue.number || inputs.issue }}
+        env:
+          # Pull requests opened with the default GITHUB_TOKEN don't trigger other workflows,
+          # so CI would never run on them. A PAT or GitHub App token in FACTORY_GITHUB_TOKEN fixes that.
+          GITHUB_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN || github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          E2B_API_KEY: ${{ secrets.E2B_API_KEY }}
+          # Optional: export every run as one OpenTelemetry trace (Langfuse, Honeycomb, Grafana, ...).
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+
+      - name: Upload the trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-trace-${{ github.event.issue.number || inputs.issue }}-${{ github.run_attempt }}
+          path: .factory/runs
+          include-hidden-files: true
+          retention-days: 30
