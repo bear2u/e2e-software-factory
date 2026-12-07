@@ -30,6 +30,9 @@ const workspace = Template()
   .setUser('user')
   .setWorkdir('/home/user')
   .runCmd([
+    // The image's PLAYWRIGHT_BROWSERS_PATH doesn't reach sandbox commands, so point Playwright's
+    // default cache at the image's browsers and ffmpeg (needed for video recording).
+    'mkdir -p ~/.cache && ln -sfn /ms-playwright ~/.cache/ms-playwright',
     'git config --global user.name "e2e factory"',
     'git config --global user.email "factory@e2e.dev"',
     'git config --global init.defaultBranch main',
