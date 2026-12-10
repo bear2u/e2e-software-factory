@@ -2,6 +2,10 @@
 
 This repository is run by a software factory: AI agents write, test, review, and merge every change. Humans write GitHub issues; they don't write or review code.
 
+## Local Codex mode (this fork)
+
+For `codex-local` issues follow [local/README.md](local/README.md). Use `pnpm check`, `LOCATOR_ONLY=1 pnpm test:e2e --no-cache` and local Codex exploration in a fresh checkout. The cloud agent and model notes below describe the upstream factory.
+
 ## The app
 
 A small Vite + TypeScript todo app.

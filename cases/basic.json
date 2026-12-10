@@ -1,0 +1,6 @@
+[
+  {
+    "name": "An added item survives a reload",
+    "steps": ["add:Keep me", "reload:", "open:Keep me", "count:1", "remaining:1"]
+  }
+]
