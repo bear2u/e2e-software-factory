@@ -21,13 +21,25 @@ export function authorized(issue, events) {
 export function readIssue(n) {
   const issue = api('issues/' + n);
   const events = api('issues/' + n + '/events?per_page=100', '--paginate', '--slurp').flat();
-  return snapshot(issue, events);
+  const query =
+    'query($n:Int!){repository(owner:"bear2u",name:"e2e-software-factory"){issue(number:$n){lastEditedAt}}}';
+  const { lastEditedAt } = JSON.parse(gh('api', 'graphql', '-f', 'query=' + query, '-F', 'n=' + n)).data.repository
+    .issue;
+  if (lastEditedAt === undefined) throw new Error('Missing edit history');
+  return snapshot({ ...issue, lastEditedAt }, events);
 }
 // GitHub also updates updated_at when it links the new PR to the issue.
 export function snapshot(issue, events) {
   if (!authorized(issue, events) || !lastLabel(events).id)
     throw new Error('Expected an open issue authored and labeled by ' + owner);
-  return { number: issue.number, title: issue.title, body: issue.body, labelEvent: lastLabel(events).id };
+  return {
+    number: issue.number,
+    title: issue.title,
+    body: issue.body,
+    labelEvent: lastLabel(events).id,
+    lastEditedAt: issue.lastEditedAt,
+    renameEvent: events.findLast((e) => e.event === 'renamed')?.id ?? null,
+  };
 }
 export function pending() {
   return api('issues?state=open&creator=' + owner + '&labels=' + label + '&per_page=100')

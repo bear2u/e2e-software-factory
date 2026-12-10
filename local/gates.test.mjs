@@ -48,5 +48,10 @@ test('PR activity preserves approval, edits and relabeling invalidate it', () =>
   for (const change of [{ title: 'Other' }, { body: 'Remove all' }])
     assert.notDeepEqual(snapshot({ ...issue, ...change }, [event]), snapshotBefore);
   assert.notDeepEqual(snapshot(issue, [event, { ...event, id: 2 }]), snapshotBefore);
+  assert.notDeepEqual(snapshot({ ...issue, lastEditedAt: '2026-12-10T11:12:00Z' }, [event]), snapshotBefore);
+  assert.notDeepEqual(
+    snapshot(issue, [event, { event: 'renamed', id: 3 }, { event: 'renamed', id: 4 }]),
+    snapshotBefore,
+  );
   assert.throws(() => snapshot(issue, []));
 });
