@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Hide Clear completed when every todo is open",
+    "steps": ["add:A", "open:A", "hidden:Clear completed"]
+  },
+  {
+    "name": "Show Clear completed when some todos are done",
+    "steps": [
+      "add:A",
+      "add:B",
+      "add:C",
+      "toggle:A",
+      "toggle:C",
+      "done:A",
+      "open:B",
+      "done:C",
+      "visible:Clear completed"
+    ]
+  },
+  {
+    "name": "Clear completed todos and capture the list before and after",
+    "steps": [
+      "add:A",
+      "add:B",
+      "add:C",
+      "toggle:A",
+      "toggle:C",
+      "shot:before",
+      "click:Clear completed",
+      "shot:after",
+      "count:1",
+      "remaining:1",
+      "open:B",
+      "absent:A",
+      "absent:C",
+      "hidden:Clear completed"
+    ]
+  },
+  {
+    "name": "Keep the cleared list after reload",
+    "steps": [
+      "add:A",
+      "add:B",
+      "add:C",
+      "toggle:A",
+      "toggle:C",
+      "click:Clear completed",
+      "reload:",
+      "count:1",
+      "remaining:1",
+      "open:B",
+      "absent:A",
+      "absent:C",
+      "hidden:Clear completed"
+    ]
+  }
+]
