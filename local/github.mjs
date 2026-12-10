@@ -7,8 +7,9 @@ const label = 'codex-local';
 const gh = (...args) => run(process.cwd(), 'gh', ...args);
 const api = (path, ...args) => JSON.parse(gh('api', 'repos/' + repo + '/' + path, ...args));
 export const main = () => api('commits/main').sha;
+const lastLabel = (events) => events.findLast((e) => e.event === 'labeled' && e.label.name === label);
 export function authorized(issue, events) {
-  const event = events.findLast((e) => e.event === 'labeled' && e.label.name === label);
+  const event = lastLabel(events);
   return (
     issue.state === 'open' &&
     !issue.pull_request &&
@@ -20,8 +21,13 @@ export function authorized(issue, events) {
 export function readIssue(n) {
   const issue = api('issues/' + n);
   const events = api('issues/' + n + '/events?per_page=100', '--paginate', '--slurp').flat();
-  if (!authorized(issue, events)) throw new Error('Expected an open issue authored and labeled by ' + owner);
-  return { number: issue.number, title: issue.title, body: issue.body, updated: issue.updated_at };
+  return snapshot(issue, events);
+}
+// GitHub also updates updated_at when it links the new PR to the issue.
+export function snapshot(issue, events) {
+  if (!authorized(issue, events) || !lastLabel(events).id)
+    throw new Error('Expected an open issue authored and labeled by ' + owner);
+  return { number: issue.number, title: issue.title, body: issue.body, labelEvent: lastLabel(events).id };
 }
 export function pending() {
   return api('issues?state=open&creator=' + owner + '&labels=' + label + '&per_page=100')
@@ -98,8 +104,5 @@ export async function publish(root, issue, { base, sha, shots }) {
       ['Closes #' + issue.number, 'Local checks and independent review passed on ' + sha, ...images].join('\n\n'),
   );
   console.log(pr.html_url);
-  // Linking a PR can update the issue timestamp. Compare contents and label again.
-  const current = readIssue(issue.number);
-  if (issue.title !== current.title || issue.body !== current.body) throw new Error('Issue changed');
-  return mergeChecked(pr.number, sha, base, () => assertCurrent(current, base));
+  return mergeChecked(pr.number, sha, base, () => assertCurrent(issue, base));
 }
