@@ -1,5 +1,7 @@
 # e2e-software-factory
 
+> **bear2u 포크** — Mac에서 ChatGPT 구독으로 실행하려면 `local/README.md`를 참고하세요. 로컬 실행 라벨은 `codex-local`입니다. 아래 내용은 원본의 클라우드 방식입니다.
+
 A software factory where no human writes or reviews code: label a GitHub issue `factory`, and four agents carry it to a merged pull request that proves the change works with [e2e](https://www.npmjs.com/package/e2e) tests, screenshots, and recordings.
 
 ![The todo app showing "2 remaining" under three todos, one of them done: the remaining count the factory built and proved for issue #1](docs/screenshot.png)
